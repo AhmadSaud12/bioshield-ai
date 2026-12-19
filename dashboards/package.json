@@ -1,0 +1,9 @@
+{
+  "name": "bioshield-dashboards",
+  "private": true,
+  "workspaces": [
+    "dashboards/shared",
+    "dashboards/vet_dashboard",
+    "dashboards/gov_dashboard"
+  ]
+}

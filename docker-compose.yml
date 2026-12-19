@@ -1,0 +1,106 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgis/postgis:15-3.4
+    container_name: bioshield-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-bioshield}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bioshield}
+      POSTGRES_DB: ${POSTGRES_DB:-bioshield}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bioshield}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bioshield-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: bioshield-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - bioshield-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.backend
+    container_name: bioshield-backend
+    restart: unless-stopped
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-bioshield}:${POSTGRES_PASSWORD:-bioshield}@postgres:5432/${POSTGRES_DB:-bioshield}
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
+      ALGORITHM: ${ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:8080}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      ML_WORKER_URL: ${ML_WORKER_URL:-http://ml-worker:8001}
+    volumes:
+      - ./backend:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - bioshield-network
+
+  ml-worker:
+    build:
+      context: ./ml-worker
+      dockerfile: Dockerfile.ml-worker
+    container_name: bioshield-ml-worker
+    restart: unless-stopped
+    command: uvicorn main:app --host 0.0.0.0 --port 8001
+    ports:
+      - "8001:8001"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-bioshield}:${POSTGRES_PASSWORD:-bioshield}@postgres:5432/${POSTGRES_DB:-bioshield}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    volumes:
+      - ./ml-worker:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - bioshield-network
+    deploy:
+      replicas: 1
+
+  adminer:
+    image: adminer:4.8.1
+    container_name: bioshield-adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+    depends_on:
+      - postgres
+    networks:
+      - bioshield-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  bioshield-network:
+    driver: bridge

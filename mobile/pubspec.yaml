@@ -1,0 +1,71 @@
+name: bioshield_ai
+description: Biosheild AI - Offline-first biosecurity platform mobile app
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: ">=3.18.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^2.5.1
+  drift: ^2.18.0
+  sqlite3_flutter_libs: ^0.5.0
+  path_provider: ^2.1.3
+  path: ^1.9.0
+  connectivity_plus: ^6.0.3
+  mobile_scanner: ^5.0.0
+  speech_to_text: ^6.6.0
+  flutter_local_notifications: ^17.2.2
+  http: ^1.2.2
+  uuid: ^4.4.2
+  geolocator: ^12.0.0
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+  intl: ^0.20.3
+  flutter_secure_storage: ^9.2.2
+  flutter_launcher_icons: ^0.14.4
+  animated_text_kit: ^4.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  drift_dev: ^2.18.0
+  build_runner: ^2.4.11
+
+dependency_overrides:
+  drift: 2.18.0
+  drift_dev: 2.18.0
+  build_runner: 2.4.9
+
+flutter:
+  generate: true
+  uses-material-design: true
+
+flutter_intl:
+  enabled: true
+  class_name: AppLocalizations
+  main_locale: en
+  arb_dir: lib/l10n
+  output_dir: lib/l10n
+  assets:
+    - assets/images/
+    - assets/icons/
+    - assets/fonts/
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icons/logo.png"
+  min_sdk_android: 21
+  web:
+    generate: true
+    output_path: "web/icons"
+  windows:
+    generate: true
+    output_path: "windows/icons"
