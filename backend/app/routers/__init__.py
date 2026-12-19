@@ -1,0 +1,25 @@
+from app.routers import auth, logs, farms, risk_scores, alerts, contact_trace, quarantine_zones, public, zones, animals, samples, lab_referrals, escalations, vaccinations, treatments, weather, disease_trends, labs, advisories, outbreaks, vet_centers
+
+__all__ = [
+    "auth",
+    "logs",
+    "farms",
+    "risk_scores",
+    "alerts",
+    "contact_trace",
+    "quarantine_zones",
+    "public",
+    "zones",
+    "animals",
+    "samples",
+    "lab_referrals",
+    "escalations",
+    "vaccinations",
+    "treatments",
+    "weather",
+    "disease_trends",
+    "labs",
+    "advisories",
+    "outbreaks",
+    "vet_centers",
+]

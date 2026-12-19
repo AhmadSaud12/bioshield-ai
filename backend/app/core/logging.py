@@ -1,0 +1,11 @@
+import logging
+import sys
+from app.core.config import settings
+
+def setup_logging() -> None:
+    logger = logging.getLogger("bioshield")
+    logger.setLevel(settings.LOG_LEVEL.upper())
+    handler = logging.StreamHandler(sys.stdout)
+    formatter = logging.Formatter("%(asctime)s | %(levelname)s | %(name)s | %(message)s")
+    handler.setFormatter(formatter)
+    logger.addHandler(handler)
